@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relevance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light; --ink: #111827; --muted: #4B5563; --soft: #374151; --line: #E5E7EB; --bg: #F4F5F7; --card: #FFFFFF; --chip: #F3F4F6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; }
+button, input { font-family: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { padding-block: 20px 40px; display: flex; flex-direction: column; gap: 20px; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.brand b { font-family: 'Space Grotesk', sans-serif; font-size: 22px; letter-spacing: -0.01em; }
+.brand span { font-size: 14px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.controls label { font-size: 14px; font-weight: 600; }
+.seg { display: flex; border: 1px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.seg button { min-height: 44px; padding: 0 20px; border: 0; border-left: 1px solid var(--ink); background: #fff; color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.zip { min-height: 44px; width: 120px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 10px; font-size: 15px; background: #fff; color: var(--ink); }
+.gist { background: var(--ink); color: #fff; border-radius: 14px; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; }
+.gist small { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #D1D5DB; }
+.gist h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: clamp(19px, 2.6vw, 26px); line-height: 1.25; letter-spacing: -0.01em; max-width: 920px; }
+.rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.tile { min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
+.tile[aria-pressed="true"] { background: var(--t); border-color: var(--c); }
+.ibox { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: none; background: var(--t); border: 1px solid var(--c); }
+.tile .name { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.tile .trend { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--soft); }
+.pane { width: 100%; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.phead { background: var(--t); border-bottom: 2px solid var(--c); padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.phead .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.phead .ibox { background: #fff; }
+.phead h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; color: var(--c); }
+.pill { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 999px; padding: 6px 14px 6px 10px; font-size: 13px; font-weight: 600; }
+.pbody { padding: 16px 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { padding: 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.foryou { background: var(--t); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.45; }
+.why { padding: 0 8px; font-size: 13px; line-height: 1.45; color: var(--soft); }
+.stories { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+.story { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.sbtn { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
+.sbtn .ibox { width: 38px; height: 38px; border: 0; }
+.smain { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.smain .tag { font-size: 12px; font-weight: 600; color: var(--c); }
+.smain .tag i { font-style: normal; font-weight: 400; color: var(--muted); }
+.smain .hl { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.smain .you { font-size: 14px; line-height: 1.45; }
+.smain .you b { color: var(--c); }
+.stat { display: flex; flex-direction: column; align-items: flex-end; flex: none; max-width: 110px; text-align: right; }
+.stat b { font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1; color: var(--c); }
+.stat span { font-size: 11px; line-height: 1.25; color: var(--muted); margin-top: 3px; }
+.more { flex: none; font-size: 12px; font-weight: 600; color: var(--muted); }
+.detail { padding: 0 14px 14px 62px; display: flex; flex-direction: column; gap: 8px; }
+.detail p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
+.detail small { font-size: 12px; color: var(--muted); }
+@media (max-width: 980px) { .rail { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat { display: none; } .detail { padding-left: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="page">
+
+<div class="top">
+<div class="brand"><b>Relevance</b><span id="date">Date: x/x/x</span></div>
+<div class="controls">
+<span style="font-size:14px;font-weight:600">Show me news for</span>
+<div class="seg" role="group" aria-label="News scope" id="scopes">
+<button type="button" data-scope="local">Local</button>
+<button type="button" data-scope="state">State</button>
+<button type="button" data-scope="national">National</button>
+</div>
+<label for="zip">in ZIP code</label>
+<input class="zip" id="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 10001">
+</div>
+</div>
+
+<div class="gist"><small id="gist-label"></small><h1 id="gist-text"></h1></div>
+
+<div class="rail" id="rail" role="group" aria-label="Choose a topic"></div>
+
+<div class="pane" id="pane"></div>
+
+</div>
+</div>
+
+<!--
+  HOW TO ADD NEWS: edit the JSON block below. It holds three scopes (local, state, national).
+  Each scope has a label, a one-sentence "hero", and six topics (gov, econ, world, tech, health, climate).
+  Each topic has: pace ("up", "flat" or "down"), head, why, forYou, and a list of "cards" (stories).
+  Each card has: tag, date, stat, statLabel (leave both "" for no number), headline, summary, impact, icon, source.
+  Valid "icon" names are the keys of the "icons" object further down the block.
+-->
+<script id="news-data" type="application/json">
+{
+  "topics": [
+    {
+      "id": "gov",
+      "name": "Government & Politics",
+      "color": "#1D4ED8",
+      "tint": "#EFF4FF",
+      "icon": "landmark",
+      "status": {
+        "up": {
+          "label": "Deadline pressure",
+          "icon": "alarm"
+        },
+        "flat": {
+          "label": "Routine business",
+          "icon": "calendar"
+        },
+        "down": {
+          "label": "On hold",
+          "icon": "pause"
+        }
+      }
+    },
+    {
+      "id": "econ",
+      "name": "Economy",
+      "color": "#15803D",
+      "tint": "#E8F6EC",
+      "icon": "economy",
+      "status": {
+        "up": {
+          "label": "Picking up",
+          "icon": "chartup"
+        },
+        "flat": {
+          "label": "Holding steady",
+          "icon": "chartflat"
+        },
+        "down": {
+          "label": "Losing steam",
+          "icon": "chartdown"
+        }
+      }
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "color": "#C2410C",
+      "tint": "#FFF1E8",
+      "icon": "globe",
+      "status": {
+        "up": {
+          "label": "Tensions rising",
+          "icon": "warning"
+        },
+        "flat": {
+          "label": "Talks ongoing",
+          "icon": "talks"
+        },
+        "down": {
+          "label": "Fading from headlines",
+          "icon": "eyeoff"
+        }
+      }
+    },
+    {
+      "id": "tech",
+      "name": "Technology",
+      "color": "#6D28D9",
+      "tint": "#F3EEFF",
+      "icon": "chip",
+      "status": {
+        "up": {
+          "label": "Moving fast",
+          "icon": "bolt"
+        },
+        "flat": {
+          "label": "Stable",
+          "icon": "gauge"
+        },
+        "down": {
+          "label": "Slowing",
+          "icon": "hourglass"
+        }
+      }
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "color": "#BE123C",
+      "tint": "#FFF0F3",
+      "icon": "cross",
+      "status": {
+        "up": {
+          "label": "Cases rising",
+          "icon": "pulse"
+        },
+        "flat": {
+          "label": "Watching closely",
+          "icon": "thermo"
+        },
+        "down": {
+          "label": "Easing",
+          "icon": "checkc"
+        }
+      }
+    },
+    {
+      "id": "climate",
+      "name": "Climate & Environment",
+      "color": "#0F766E",
+      "tint": "#E6F6F4",
+      "icon": "leaf",
+      "status": {
+        "up": {
+          "label": "Storm risk rising",
+          "icon": "storm"
+        },
+        "flat": {
+          "label": "Mild for now",
+          "icon": "sun"
+        },
+        "down": {
+          "label": "Easing",
+          "icon": "sun"
+        }
+      }
+    }
+  ],
+  "icons": {
+    "landmark": "M3 9l9-5 9 5zM5 12v6M9 12v6M15 12v6M19 12v6M3 21h18",
+    "economy": "M3 17l6-6 4 4 8-8M15 7h6v6",
+    "globe": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+    "chip": "M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+    "cross": "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+    "leaf": "M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8",
+    "up": "M12 19V5M6 11l6-6 6 6",
+    "flat": "M5 12h14M13 6l6 6-6 6",
+    "down": "M12 5v14M6 13l6 6 6-6",
+    "alarm": "M12 6a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 10v4l2 2M5 3L2 6M19 3l3 3",
+    "pause": "M8 5v14M16 5v14",
+    "chartup": "M3 3v18h18M7 16l4-4 3 3 5-7",
+    "chartflat": "M3 3v18h18M7 13l4-1 3 1 5-1",
+    "chartdown": "M3 3v18h18M7 8l4 4 3-3 5 6",
+    "warning": "M12 3l10 18H2zM12 10v5M12 18h.01",
+    "eyeoff": "M3 3l18 18M10.6 6.2A9 9 0 0 1 12 6c5 0 9 4 10 6a13 13 0 0 1-3 3.6M6.3 7.8A13 13 0 0 0 2 12c1 2 5 6 10 6 1.5 0 2.8-.4 4-1M9.9 9.9a3 3 0 0 0 4.2 4.2",
+    "gauge": "M4 17a8 8 0 1 1 16 0M12 17l4-5",
+    "hourglass": "M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9",
+    "thermo": "M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z",
+    "checkc": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M8 12l3 3 5-6",
+    "sun": "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5",
+    "doc": "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6",
+    "ballot": "M4 12h16v8H4zM9 16h6M8 12V5h8v7M10 8h4",
+    "scales": "M12 4v16M6 20h12M5 8h14M5 8l-3 7a3 3 0 0 0 6 0zM19 8l-3 7a3 3 0 0 0 6 0z",
+    "tag": "M3 3h8l10 10-8 8L3 11zM8 8h.01",
+    "briefcase": "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+    "percent": "M19 5L5 19M7 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4",
+    "talks": "M3 4h12v9H8l-3 3v-3H3zM17 9h4v9h-2v3l-3-3h-6v-2",
+    "ship": "M3 17l2 3h14l2-3zM6 17V11h12v6M9 11V7h6v4M12 3v4",
+    "heart": "M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z",
+    "sparkles": "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4",
+    "lock": "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+    "shield": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+    "pulse": "M3 12h4l2-6 4 12 2-6h6",
+    "pill": "M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.5 8.5l7 7",
+    "storm": "M7 16a4 4 0 1 1 1-7.9A5 5 0 0 1 18 10a3 3 0 0 1 0 6zM12 12l-2 4h4l-2 4",
+    "bolt": "M13 2L4 14h7l-1 8 9-12h-7z",
+    "tree": "M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5",
+    "coins": "M12 4c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5",
+    "school": "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5",
+    "house": "M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6",
+    "store": "M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M10 20v-5h4v5",
+    "wifi": "M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01",
+    "hospital": "M4 21V6h16v15M2 21h20M12 9v6M9 12h6",
+    "pin": "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 8a2 2 0 1 0 0 4a2 2 0 1 0 0-4",
+    "drop": "M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z",
+    "building": "M4 21V8l8-5 8 5v13M2 21h20M9 21v-6h6v6M9 11h.01M15 11h.01",
+    "map": "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
+    "users": "M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6M3 20v-1a5 5 0 0 1 10 0v1M17 10a2.5 2.5 0 1 0 0-5M16 14a5 5 0 0 1 5 5v1",
+    "plane": "M21 3L3 11l7 3 3 7z",
+    "filecheck": "M7 3h8l4 4v14H7zM15 3v4h4M10 14l2 2 3-4",
+    "server": "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+    "calendar": "M4 6h16v14H4zM4 11h16M8 3v4M16 3v4",
+    "waves": "M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0",
+    "flame": "M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z",
+    "wallet": "M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h.01"
+  },
+  "scopes": {
+    "local": {
+      "label": "[Your area]",
+      "hero": "In [Your area], the news is about budgets, schools and building projects, with the wider economy felt through prices, jobs and rent.",
+      "topics": {
+        "gov": {
+          "pace": "flat",
+          "head": "City and county boards are taking up budgets and zoning",
+          "why": "Meetings are routine but the agendas are heavy. Public comment windows are open on several items.",
+          "forYou": "Property taxes, road work and what gets built near you could change.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "City council",
+              "date": "Nov 27",
+              "stat": "[##]",
+              "statLabel": "days until the budget vote",
+              "headline": "City council votes on next year's budget soon",
+              "summary": "Sample: the biggest line items and what residents have asked for.",
+              "impact": "If you own property or pay utilities, this vote sets next year’s local taxes and fees.",
+              "icon": "building",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Zoning",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "A zoning change could allow new homes near transit",
+              "summary": "Sample: what would be allowed, where, and what neighbors say.",
+              "impact": "If you live near transit, new homes could be built nearby. Public comment is open.",
+              "icon": "map",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Schools",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "School board weighs a calendar change",
+              "summary": "Sample: what is proposed and when families will hear a decision.",
+              "impact": "If you have kids in school, a calendar change could shift your childcare and family plans.",
+              "icon": "school",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "econ": {
+          "pace": "flat",
+          "head": "Local businesses are cautious as holiday spending begins",
+          "why": "Store owners report steady foot traffic but careful spending.",
+          "forYou": "Where you shop, local hiring and what you pay in rent.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "Retail",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Downtown shops report steady crowds but smaller purchases",
+              "summary": "Sample: what owners expect for the rest of the season.",
+              "impact": "Downtown shops are seeing smaller purchases, so expect deals as stores compete for holiday spending.",
+              "icon": "store",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Jobs",
+              "date": "Nov 26",
+              "stat": "[##]",
+              "statLabel": "open positions at local employers",
+              "headline": "Local employers add seasonal workers",
+              "summary": "Sample: which employers are hiring and what they pay.",
+              "impact": "If you want extra income, local employers are hiring seasonal workers now.",
+              "icon": "briefcase",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Housing",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Rents in [Your area] continue to climb",
+              "summary": "Sample: which neighborhoods are affected and why.",
+              "impact": "If you rent in [Your area], expect your next renewal to come with a higher price.",
+              "icon": "house",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "world": {
+          "pace": "down",
+          "head": "Global events show up locally through jobs, shipping and community ties",
+          "why": "There is little direct coverage. Stories focus on local employers and families with connections abroad.",
+          "forYou": "Local employers, travel and families with ties abroad are the most likely to feel it.",
+          "points": "0,8 20,10 40,14 60,16 80,22 100,26 120,32",
+          "cards": [
+            {
+              "tag": "Jobs",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "A local employer reports changes tied to overseas orders",
+              "summary": "Sample: what changed and how many workers are involved.",
+              "impact": "If you work for that employer or one of its suppliers, watch for updates about hours or staffing.",
+              "icon": "briefcase",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Community",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Local groups organize relief efforts for families abroad",
+              "summary": "Sample: who is organizing and how to take part.",
+              "impact": "If you have family abroad, local relief groups are collecting help you can join.",
+              "icon": "users",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Travel",
+              "date": "Nov 25",
+              "stat": "[##]",
+              "statLabel": "international routes affected",
+              "headline": "The local airport sees changes in international routes",
+              "summary": "Sample: which routes changed and what travelers should check.",
+              "impact": "If you are flying internationally soon, check your route. Some flights have changed.",
+              "icon": "plane",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "tech": {
+          "pace": "up",
+          "head": "Local internet and data projects are drawing attention",
+          "why": "New rollouts and online city services are being announced, and residents are asking about cost and privacy.",
+          "forYou": "Your internet service and how local government uses technology may change.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "Broadband",
+              "date": "Nov 27",
+              "stat": "[##]",
+              "statLabel": "addresses in the next phase",
+              "headline": "Neighborhoods are being added to a fiber internet rollout",
+              "summary": "Sample: which areas are next and what it costs.",
+              "impact": "If your street is in the next phase, faster fiber internet could be available soon. Check your address.",
+              "icon": "wifi",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Public services",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "The city tests an online tool for permits and reports",
+              "summary": "Sample: what the tool does and how it handles personal data.",
+              "impact": "You may be able to file permits or reports online instead of visiting city hall.",
+              "icon": "filecheck",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Infrastructure",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "A data center proposal draws questions about power and water",
+              "summary": "Sample: what is proposed and what residents are asking.",
+              "impact": "If you live near the proposed site, speak up at meetings about power and water use.",
+              "icon": "server",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "health": {
+          "pace": "flat",
+          "head": "Local clinics and schools are preparing for cold and flu season",
+          "why": "Vaccination clinics and school absences are the main stories.",
+          "forYou": "Where to get care nearby and when to expect busy periods.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "Clinics",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Free vaccination clinics open at libraries and community centers",
+              "summary": "Sample: where and when, and what to bring.",
+              "impact": "Free vaccines may be available near you at libraries and community centers. Check times before you go.",
+              "icon": "hospital",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Schools",
+              "date": "Nov 26",
+              "stat": "[##]%",
+              "statLabel": "student absence rate",
+              "headline": "Schools report more sick days than at this time last year",
+              "summary": "Sample: what districts are recommending to families.",
+              "impact": "If your kids get sick, expect a wave of school absences. Keep a backup plan for care.",
+              "icon": "school",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Services",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "The county health department extends weekend hours",
+              "summary": "Sample: what services are available and how to book.",
+              "impact": "If you do not have a regular doctor, new weekend hours make it easier to be seen.",
+              "icon": "calendar",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "climate": {
+          "pace": "up",
+          "head": "Neighborhood flooding and heating costs are on local agendas",
+          "why": "Drainage projects and winter assistance programs are drawing the most attention.",
+          "forYou": "Flood risk on your street, your heating bill and local help programs.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "Flooding",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Drainage upgrades are planned for low-lying neighborhoods",
+              "summary": "Sample: which streets are included and the schedule.",
+              "impact": "If you live in a low-lying area, drainage work could mean road closures near you.",
+              "icon": "waves",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Utilities",
+              "date": "Nov 26",
+              "stat": "[##]",
+              "statLabel": "households enrolled in winter assistance",
+              "headline": "Winter heating assistance applications are open",
+              "summary": "Sample: who qualifies and how to apply.",
+              "impact": "If money is tight, you may qualify for help with heating bills. Applications are open.",
+              "icon": "flame",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Parks",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Tree planting and park upgrades aim to cool the hottest blocks",
+              "summary": "Sample: where work starts and when.",
+              "impact": "If you live near affected parks, expect construction now and more shade and cooling later.",
+              "icon": "tree",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        }
+      }
+    },
+    "state": {
+      "label": "[Your state]",
+      "hero": "[Your state]'s budget and new rules are the focus, while the wider economy and world events show up in prices and jobs.",
+      "topics": {
+        "gov": {
+          "pace": "up",
+          "head": "State lawmakers are lining up budget and policy decisions for the new year",
+          "why": "Committees and hearings are being scheduled, and several bills are expected to move soon.",
+          "forYou": "State taxes, school funding and local services could change.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "Budget",
+              "date": "Nov 27",
+              "stat": "[##]",
+              "statLabel": "projected budget gap",
+              "headline": "State budget talks begin with a gap to close",
+              "summary": "Sample: where the shortfall comes from and what options are on the table.",
+              "impact": "If you pay state taxes or use state programs, this budget decides whether fees or services change.",
+              "icon": "coins",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Education",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "A school funding proposal heads to committee",
+              "summary": "Sample: what would change for districts and when a vote could happen.",
+              "impact": "If you have kids in public school, this funding could change what your district can offer.",
+              "icon": "school",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Housing",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "New housing rules are up for a vote",
+              "summary": "Sample: what the rules would allow and who supports or opposes them.",
+              "impact": "If you rent or own, new housing rules could change what gets built and what rent looks like near you.",
+              "icon": "house",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "econ": {
+          "pace": "flat",
+          "head": "The job market in [Your state] is holding up, but costs are squeezing households",
+          "why": "Unemployment is steady, while housing and energy costs weigh on family budgets.",
+          "forYou": "Rent, utility bills and your hours at work.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "Jobs",
+              "date": "Nov 27",
+              "stat": "[##]%",
+              "statLabel": "state unemployment rate",
+              "headline": "Employers in [Your state] keep hiring at a steady pace",
+              "summary": "Sample: which industries are growing and which are slowing.",
+              "impact": "If you work in [Your state], hiring is steady, so your job market looks stable for now.",
+              "icon": "briefcase",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Housing costs",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Rents and home prices keep rising faster than paychecks",
+              "summary": "Sample: which areas are affected most.",
+              "impact": "If you rent, expect your rent to keep rising faster than your paycheck.",
+              "icon": "house",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Small business",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Small businesses brace for the holiday season",
+              "summary": "Sample: what owners expect and what could change that.",
+              "impact": "If you shop local this holiday, expect busy stores and sales as small shops compete for you.",
+              "icon": "store",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "world": {
+          "pace": "down",
+          "head": "Global events are reaching [Your state] mainly through trade and shipping",
+          "why": "Direct coverage is fading. What remains is about prices, ports and local employers.",
+          "forYou": "Local manufacturers, ports and the prices on store shelves are the main exposure.",
+          "points": "0,8 20,10 40,14 60,16 80,22 100,26 120,32",
+          "cards": [
+            {
+              "tag": "Trade",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Port and shipping activity is shifting how goods reach [Your state]",
+              "summary": "Sample: which goods are affected and what it could mean for prices.",
+              "impact": "Some goods may cost slightly more or less depending on how port traffic changes.",
+              "icon": "ship",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Jobs",
+              "date": "Nov 26",
+              "stat": "[##]",
+              "statLabel": "local jobs tied to overseas demand",
+              "headline": "Employers watch overseas demand as orders change",
+              "summary": "Sample: which industries are most exposed.",
+              "impact": "If you work in manufacturing or farming, overseas orders could change your hours.",
+              "icon": "briefcase",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Community",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Universities and communities prepare for changes in international travel",
+              "summary": "Sample: what is changing for students and visitors.",
+              "impact": "If you have family studying or visiting from abroad, check their travel plans early.",
+              "icon": "users",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "tech": {
+          "pace": "up",
+          "head": "State agencies are setting their own rules for AI and data privacy",
+          "why": "With few national rules in place, states are moving first, and the details differ from place to place.",
+          "forYou": "How businesses collect your data, and what protections you have, may change.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "Privacy",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "A state privacy law takes effect next year",
+              "summary": "Sample: what companies must do and what rights residents will have.",
+              "impact": "Starting next year, you may be able to ask companies what data they hold on you and have it deleted.",
+              "icon": "lock",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "AI",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "State agencies publish guidance on using AI",
+              "summary": "Sample: what the guidance allows, restricts and requires.",
+              "impact": "If you work for the state, new AI guidance applies to how you can use these tools on the job.",
+              "icon": "sparkles",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Broadband",
+              "date": "Nov 25",
+              "stat": "[##]",
+              "statLabel": "households to be connected",
+              "headline": "Rural broadband funding is being awarded",
+              "summary": "Sample: which areas are included and when service starts.",
+              "impact": "If you live in a rural area, faster internet could reach your address. Check whether it is included.",
+              "icon": "wifi",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "health": {
+          "pace": "flat",
+          "head": "Hospitals and clinics in [Your state] are preparing for a busy winter",
+          "why": "Staffing, seasonal illness and rural access are the main themes in state coverage.",
+          "forYou": "How quickly you can get care and what it costs.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "Hospitals",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Hospitals add staff and beds ahead of flu season",
+              "summary": "Sample: which regions are most strained.",
+              "impact": "If you need a hospital visit this winter, expect longer waits when flu season peaks.",
+              "icon": "hospital",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Rural access",
+              "date": "Nov 26",
+              "stat": "[##]",
+              "statLabel": "miles to the nearest clinic in some counties",
+              "headline": "Rural clinics struggle to keep services open",
+              "summary": "Sample: what funding or staffing could change.",
+              "impact": "If you live in a rural county, your nearest clinic might cut hours. Know your next closest option.",
+              "icon": "pin",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Insurance",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "State insurance marketplace opens with new plan options",
+              "summary": "Sample: what is new and how to compare plans.",
+              "impact": "If you buy your own insurance, new plan options open soon. Compare them before the deadline.",
+              "icon": "shield",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "climate": {
+          "pace": "up",
+          "head": "State officials are preparing for storms, floods and heating demand",
+          "why": "Emergency planning and utility costs are the main stories this week.",
+          "forYou": "Home insurance costs, road safety and utility bills.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "Storm prep",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Emergency agencies update winter storm plans",
+              "summary": "Sample: what changed and what residents should do.",
+              "impact": "If you live in a storm-prone area, review your winter emergency kit and your evacuation route.",
+              "icon": "storm",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Power grid",
+              "date": "Nov 26",
+              "stat": "[##]%",
+              "statLabel": "expected rise in winter power demand",
+              "headline": "Utilities plan for higher winter demand",
+              "summary": "Sample: what could affect prices or reliability.",
+              "impact": "Your power bill could rise in cold snaps, and outages are more likely when demand peaks.",
+              "icon": "bolt",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Water",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Regulators review water quality standards",
+              "summary": "Sample: which communities are most affected.",
+              "impact": "If you are on local water, new standards could bring testing results or notices to your mailbox.",
+              "icon": "drop",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        }
+      }
+    },
+    "national": {
+      "label": "National",
+      "hero": "The economy is growing slowly, government is racing a deadline, and technology is moving faster than the rules around it.",
+      "topics": {
+        "gov": {
+          "pace": "up",
+          "head": "Legislative deadlines are pulling attention to the front of the news",
+          "why": "More stories this week focus on what must pass before the next cutoff, and who is pushing back.",
+          "forYou": "Federal programs and services you use, from benefits to travel, could be affected.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "Legislation",
+              "date": "Nov 27",
+              "stat": "[##]",
+              "statLabel": "days until the next funding deadline",
+              "headline": "Lawmakers face a shrinking window to agree on a spending plan",
+              "summary": "Sample: the main sticking points and who is on each side.",
+              "impact": "If you get federal benefits or work for the government, a missed deadline could delay payments or paychecks.",
+              "icon": "doc",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Elections",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Post-election counts and certifications continue in several places",
+              "summary": "Sample: what is still being counted and when results are final.",
+              "impact": "If you voted, you do not need to do anything. This is the official sign-off step.",
+              "icon": "ballot",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Courts",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "A pending ruling could change how a major rule is enforced",
+              "summary": "Sample: what the case is about and what happens either way.",
+              "impact": "If your job or business falls under this rule, how it is enforced could change your costs or duties.",
+              "icon": "scales",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "econ": {
+          "pace": "flat",
+          "head": "Growth is slowing while prices stay high for everyday items",
+          "why": "Hiring is steady, but price increases are easing more slowly than many hoped.",
+          "forYou": "What you pay for groceries, rent and loans, and how secure jobs feel.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "Prices",
+              "date": "Nov 27",
+              "stat": "[##]%",
+              "statLabel": "yearly rise in prices",
+              "headline": "Everyday prices are still rising, but more slowly",
+              "summary": "Sample: which items are driving the change.",
+              "impact": "Groceries and gas still cost more than last year, just rising more slowly. Plan your budget around that.",
+              "icon": "tag",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Jobs",
+              "date": "Nov 26",
+              "stat": "[##]",
+              "statLabel": "jobs added last month",
+              "headline": "Hiring continues at a measured pace",
+              "summary": "Sample: which industries are hiring and which are cutting back.",
+              "impact": "If you are job hunting, companies are still hiring, but at a slower pace than last year.",
+              "icon": "briefcase",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Interest rates",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Borrowing costs stay in focus ahead of the next central bank meeting",
+              "summary": "Sample: what could change and what it means for loans and savings.",
+              "impact": "If you have a loan, mortgage or savings account, your rate could change after the next meeting.",
+              "icon": "percent",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "world": {
+          "pace": "flat",
+          "head": "Diplomatic talks continue, with few breakthroughs so far",
+          "why": "Coverage is flat week over week. Most movement is in negotiations rather than new events.",
+          "forYou": "Prices of imported goods and international travel plans are the likeliest places to notice it.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "Diplomacy",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Negotiators extend talks without announcing a deal",
+              "summary": "Sample: who is at the table and what comes next.",
+              "impact": "No quick change for you. A deal could eventually ease prices on some imported goods and travel.",
+              "icon": "talks",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Trade",
+              "date": "Nov 26",
+              "stat": "[##]%",
+              "statLabel": "change in a key trade figure",
+              "headline": "Shipping and trade data point to a slow but steady shift",
+              "summary": "Sample: which goods and routes are affected.",
+              "impact": "Some imported goods could cost a bit more or less depending on which routes are affected.",
+              "icon": "ship",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Humanitarian",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Aid agencies call for wider access as winter approaches",
+              "summary": "Sample: where the need is greatest and what limits the response.",
+              "impact": "Winter is when aid appeals peak. If you give to charity, expect more requests. Nothing is required of you.",
+              "icon": "heart",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "tech": {
+          "pace": "up",
+          "head": "AI products are shipping faster than the rules can keep up",
+          "why": "Launch announcements are up, and regulators are responding with reviews rather than new laws.",
+          "forYou": "The apps you use and how your data is handled may change.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "AI",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Several companies announce new AI features within the same week",
+              "summary": "Sample: what is new and who it is for.",
+              "impact": "Expect new AI features to appear in apps you already use, often switched on by default.",
+              "icon": "sparkles",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Policy",
+              "date": "Nov 26",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Regulators open reviews of how AI tools are tested and labeled",
+              "summary": "Sample: which agencies are involved and what they are asking for.",
+              "impact": "Rules for AI tools may tighten, which could change what the apps you use are allowed to do.",
+              "icon": "doc",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Security",
+              "date": "Nov 25",
+              "stat": "[##]",
+              "statLabel": "services affected by a reported outage",
+              "headline": "A widespread outage shows how many apps share the same backbone",
+              "summary": "Sample: what failed, how long it lasted and what users should know.",
+              "impact": "If an app you rely on goes down, it may not be that app’s fault. Keep a backup for important tasks.",
+              "icon": "lock",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "health": {
+          "pace": "flat",
+          "head": "Insurance choices and seasonal illness are the main health stories",
+          "why": "Enrollment deadlines and rising prices are being covered alongside the start of flu season.",
+          "forYou": "Your insurance choices, prescription costs and seasonal health risks.",
+          "points": "0,22 20,20 40,24 60,21 80,23 100,21 120,22",
+          "cards": [
+            {
+              "tag": "Insurance",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Open enrollment deadlines are approaching for many plans",
+              "summary": "Sample: what changes next year and how to compare options.",
+              "impact": "If you have job or marketplace insurance, check your plan and the enrollment deadline soon.",
+              "icon": "shield",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Public health",
+              "date": "Nov 26",
+              "stat": "[##]",
+              "statLabel": "cases reported this week",
+              "headline": "Seasonal illness is rising in several regions",
+              "summary": "Sample: who is most at risk and what is recommended.",
+              "impact": "Flu and cold season is ramping up. Consider a flu shot, especially if you are older or live with kids.",
+              "icon": "pulse",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Costs",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Prescription prices draw attention from lawmakers and employers",
+              "summary": "Sample: which drugs are involved and what could change.",
+              "impact": "Your prescription costs could change next year. Ask your pharmacist about cheaper options.",
+              "icon": "pill",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        },
+        "climate": {
+          "pace": "up",
+          "head": "Extreme weather and energy costs are being covered together",
+          "why": "Winter forecasts, power demand and energy prices are showing up in the same stories.",
+          "forYou": "Heating bills, travel disruptions and local safety planning.",
+          "points": "0,32 20,30 40,26 60,27 80,18 100,12 120,6",
+          "cards": [
+            {
+              "tag": "Weather",
+              "date": "Nov 27",
+              "stat": "",
+              "statLabel": "",
+              "headline": "Winter outlook points to a colder, stormier season in some regions",
+              "summary": "Sample: which regions and what officials advise.",
+              "impact": "If you commute or travel this winter, plan for storm delays and check the forecast before you go.",
+              "icon": "storm",
+              "source": "[Source name] · 2h ago"
+            },
+            {
+              "tag": "Energy",
+              "date": "Nov 26",
+              "stat": "[##]%",
+              "statLabel": "change in a typical heating bill",
+              "headline": "Heating costs are expected to shift this winter",
+              "summary": "Sample: what is driving the change.",
+              "impact": "Your heating bill could shift this winter. Consider setting aside a little extra.",
+              "icon": "bolt",
+              "source": "[Source name] · 1d ago"
+            },
+            {
+              "tag": "Environment",
+              "date": "Nov 25",
+              "stat": "",
+              "statLabel": "",
+              "headline": "New rules on emissions and water quality are under review",
+              "summary": "Sample: who is affected and when changes could start.",
+              "impact": "New rules could change local air and water quality over time. Nothing changes for you right away.",
+              "icon": "tree",
+              "source": "[Source name] · 2d ago"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+</script>
+
+<script>
+(function () {
+  var DATA = JSON.parse(document.getElementById('news-data').textContent);
+  var state = { scope: 'local', topic: 'gov', open: 0 };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function svg(path, size, color, sw) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + color +
+      '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + esc(path) + '"/></svg>';
+  }
+  function topicMeta(id) { return DATA.topics.filter(function (t) { return t.id === id; })[0]; }
+
+  function render() {
+    var sc = DATA.scopes[state.scope];
+    var buttons = document.querySelectorAll('#scopes button');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-scope') === state.scope ? 'true' : 'false');
+    }
+    document.getElementById('gist-label').textContent = 'The gist · ' + sc.label;
+    document.getElementById('gist-text').textContent = sc.hero;
+
+    document.getElementById('rail').innerHTML = DATA.topics.map(function (t) {
+      var x = sc.topics[t.id], st = t.status[x.pace];
+      return '<button type="button" class="tile" data-topic="' + t.id + '" aria-pressed="' + (t.id === state.topic) +
+        '" style="--c:' + t.color + ';--t:' + t.tint + '">' +
+        '<span class="ibox">' + svg(DATA.icons[t.icon], 22, t.color, 1.9) + '</span>' +
+        '<span><span class="name">' + esc(t.name) + '</span>' +
+        '<span class="trend">' + svg(DATA.icons[st.icon], 17, '#374151', 2) + esc(st.label) + '</span></span></button>';
+    }).join('');
+
+    var t = topicMeta(state.topic), x = sc.topics[state.topic], st = t.status[x.pace];
+    var cards = x.cards.map(function (c, i) {
+      var open = state.open === i;
+      return '<div class="story"><button type="button" class="sbtn" data-card="' + i + '" aria-expanded="' + open + '">' +
+        '<span class="ibox">' + svg(DATA.icons[c.icon] || DATA.icons.doc, 21, t.color, 1.9) + '</span>' +
+        '<span class="smain"><span class="tag">' + esc(c.tag) + ' <i>· ' + esc(c.date) + '</i></span>' +
+        '<span class="hl">' + esc(c.headline) + '</span>' +
+        '<span class="you"><b>For you:</b> ' + esc(c.impact) + '</span></span>' +
+        (c.stat ? '<span class="stat"><b>' + esc(c.stat) + '</b><span>' + esc(c.statLabel) + '</span></span>' : '') +
+        '<span class="more">' + (open ? 'Less' : 'More') + '</span>' +
+        svg(open ? DATA.icons.up : DATA.icons.down, 16, '#4B5563', 2.4) + '</button>' +
+        (open ? '<div class="detail"><p>' + esc(c.summary) + '</p><small>' + esc(c.source) + '</small></div>' : '') +
+        '</div>';
+    }).join('');
+
+    document.getElementById('pane').setAttribute('style', '--c:' + t.color + ';--t:' + t.tint);
+    document.getElementById('pane').innerHTML =
+      '<div class="phead"><div class="who"><span class="ibox">' + svg(DATA.icons[t.icon], 22, t.color, 1.9) + '</span>' +
+      '<h2>' + esc(t.name) + '</h2></div>' +
+      '<div class="pill">' + svg(DATA.icons[st.icon], 20, '#111827', 2) + '<span>' + esc(st.label) + '</span>' +
+      '<svg viewBox="0 0 120 40" preserveAspectRatio="none" width="56" height="20" role="img" aria-label="Sample seven-day coverage trend: ' + esc(st.label) + '">' +
+      '<polyline points="' + esc(x.points) + '" fill="none" stroke="' + t.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div></div>' +
+      '<div class="pbody"><div class="eyebrow">The news behind it · tap one to read more</div>' +
+      '<div class="foryou"><b>For you:</b> ' + esc(x.forYou) + '</div>' +
+      '<div class="why">' + esc(x.head) + '. ' + esc(x.why) + '</div></div>' +
+      '<div class="stories">' + cards + '</div>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-scope')) { state.scope = b.getAttribute('data-scope'); state.open = 0; render(); }
+    else if (b.hasAttribute('data-topic')) { state.topic = b.getAttribute('data-topic'); state.open = 0; render(); }
+    else if (b.hasAttribute('data-card')) {
+      var i = Number(b.getAttribute('data-card'));
+      state.open = state.open === i ? -1 : i; render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
